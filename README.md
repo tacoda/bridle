@@ -1,17 +1,14 @@
-# bridle
+# Bridle
 
 Agent project harness manager for Claude Code. A plugin that scaffolds and maintains the system that lets an AI coding agent produce correct, high-quality code consistently.
 
-Bridle is the plugin successor to [sellier](https://github.com/tacoda/sellier), the Python CLI predecessor. Same templates, simpler install.
+Read the blog series on [The Agent Harness](https://dev.to/tacoda/building-a-harness-how-we-standardized-agentic-coding-in-a-real-codebase-4oab) for the background and motivation.
 
-## Demo
+## Get up and running fast
 
-![bridle demo](https://github.com/user-attachments/assets/ef5bc9e4-2b33-481f-be96-9a1a3db39626)
+Bridle drops a complete agent harness into your project in a single command — rules, skills, agents, and commands, all version-controlled and yours to edit. Most teams have a working harness within minutes of installing the plugin.
 
-## Background
-
-- [Announcing sellier](https://dev.to/tacoda/announcing-sellier-4489)
-- [Building a harness — standardizing agentic coding in a real codebase](https://dev.to/tacoda/building-a-harness-how-we-standardized-agentic-coding-in-a-real-codebase-4oab)
+**Want more than the open-source plugin?** [Huckleberry](https://www.tacoda.dev/huckleberry/) offers hands-on services that take the harness further: tailoring rules and skills to your codebase, training your team on agentic coding workflows, and ongoing support to keep the harness compounding as your project evolves.
 
 ## Concepts
 
