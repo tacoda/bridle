@@ -20,7 +20,7 @@ description: Core design principles governing bridle
 ## Bridle-specific patterns
 
 - The **value lives in the templates and command markdown**, not in any wrapper code (there is no wrapper code).
-- Every project-specific value in templates is a `{{ PLACEHOLDER }}` token (uppercase letters, digits, underscores inside double curly braces, single space padding). `/generate-harness` finds and replaces them.
+- **No placeholders in v2 templates.** `/bridle:bootstrap` infers and derives project-specific values from manifests, README, git, and code — and writes real content directly. Files ship without `{{ PLACEHOLDER }}` tokens. (v1 used `{{ }}` tokens scaffolded by `/generate-harness`; the v1-archive still does.)
 - Reference plugin files with `${CLAUDE_PLUGIN_ROOT}` so paths work after the plugin is cached.
 - Commands receive arguments via `$ARGUMENTS` (single-string) or `$1`, `$2`, ... (positional). Pick the simpler form.
 - Prefer **describing intent** in command markdown over enumerating exact tool calls. Trust Claude to choose tools.

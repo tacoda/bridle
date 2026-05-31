@@ -65,7 +65,7 @@ Set by `/bridle:mode`. Orthogonal to activation.
 - **IRON LAW** — non-negotiable. Appears under an `## IRON LAW` (or `## IRON LAWS`) heading.
 - **GOLDEN RULES** — ideals; deviation requires reasoning, not permission.
 - Every idiom file ends with a **Traces to:** footer pointing at the principle it instantiates.
-- Project-specific extensions live in a final `## Project-Specific Notes` section using a `{{ }}` placeholder.
+- No template placeholders. `/bridle:bootstrap` infers project-specific values and writes real content directly. Files do not ship with `{{ }}` tokens.
 
 ## Two flywheels in detail
 
