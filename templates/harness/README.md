@@ -89,3 +89,15 @@ Carried across every layer:
 1. `/bridle:audit` detects discrepancies between corpus claims and codebase reality.
 2. Staleness classified: factually wrong / aspirationally stale / domain-stale / process-stale.
 3. Content moves to `archive/` with reasoning recorded.
+
+## Reload after corpus writes
+
+Ambient corpus content is loaded **once per session**. When `/bridle:synthesize` promotes an inbox item into a layer, or `/bridle:audit` archives a stale file, the active session still has the old content — the new rules are not in context yet.
+
+Every flywheel-writing command ends with a **reload prompt**:
+
+1. Save anything in the current session that the corpus change should not blow away.
+2. `/clear` (or `/compact` if you want to keep relevant context).
+3. Re-prompt. The next turn's ambient load reads the updated corpus.
+
+`/bridle:learn` does **not** require a reload — it writes to `learning/inbox/`, which is not ambient.

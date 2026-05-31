@@ -29,7 +29,7 @@ Knowledge is organized by **what kind of knowledge it is**, not by what tool rea
 
 - **Guides** — ambient prose the agent reads before writing. Principles always; idioms lazy by region; domain invariants always; the active process phase doc when entering that phase.
 - **Sensors** — automated checks (lint, test, type-check, build) and instruments that read code or state. Run during lifecycle commands. **Verification sensors** gate the commit; **state sensors** propose diffs against the State layer.
-- **Flywheels** — maintenance loops. **Learning** (additive): novel reasoning → `learning/inbox/` → `/bridle:synthesize` → corpus layer. **Pruning** (subtractive): `/bridle:audit` finds discrepancies → human gate → archived with reasoning.
+- **Flywheels** — maintenance loops. **Learning** (additive): novel reasoning → `learning/inbox/` → `/bridle:synthesize` → corpus layer. **Pruning** (subtractive): `/bridle:audit` finds discrepancies → human gate → archived with reasoning. Both flywheels end with a **reload prompt** — ambient corpus content loads once per session, so writes to layers require `/clear` and re-prompt to take effect. `/bridle:learn` is the exception: it writes to `learning/inbox/`, which is not ambient.
 - **Discipline** — the act of auditing code, corpus, and flywheel loops. `/bridle:audit` runs both flywheels; `/bridle:harness-health` audits the corpus itself.
 
 Workflows are not a separate role — skills, agents, and commands are how each phase executes.

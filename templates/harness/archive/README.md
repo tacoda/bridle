@@ -40,6 +40,10 @@ replaced_by: <path to new file, or "(none)">
 
 Never. The archive is read only by humans during audit cadence, and by `/bridle:audit` to avoid re-promoting recently-pruned ideas.
 
+## Reload after archive
+
+When `/bridle:audit` archives a file, the active session still has the archived rule loaded — ambient corpus content is loaded once per session. The command ends with a **reload prompt**: `/clear` and re-prompt to drop the archived rule from context.
+
 ## Changes when
 
 The Pruning flywheel fires. `/bridle:audit` detects discrepancies between corpus claims and codebase reality; staleness gets classified and archived.

@@ -15,6 +15,7 @@ The staging area for the Learning flywheel. Novel reasoning the agent surfaces d
 3. `synthesize` either:
    - **Promotes** the candidate into the right corpus layer (`principles/` / `idioms/` / `domain/` / `process/`), updates the relevant file, and moves the inbox item to `promoted/`.
    - **Rejects** it, records the reason, and moves it to `rejected/`.
+4. On any promotion, `/bridle:synthesize` ends with a **reload prompt**. The new rules took effect on disk; they are not yet in the active session's ambient context. `/clear` and re-prompt to pick them up.
 
 ## Inbox item format
 
