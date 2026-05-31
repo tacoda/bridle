@@ -11,7 +11,7 @@ description: Core design principles governing bridle
 - **When in doubt, choose the boring solution.**
 
 ## Construction
-- Names reveal intent; use the harness vocabulary (guidance, guardrails, flywheel, workflows, discipline) consistently.
+- Names reveal intent; use v2 harness vocabulary consistently — **corpus**, **layers** (principles / idioms / domain / state / process), **roles** (guides / sensors / flywheels / discipline), **flywheels** (learning / pruning), **modes** (paired / solo / autopilot), **activation** (ambient / invoked). See `.claude/rules/harness-model.md` for canonical definitions.
 - Slash commands do one thing each. If a command's instructions span multiple unrelated phases, split it.
 - Markdown is the implementation. Treat it as code: small files, clear headings, no dead sections.
 - **YAGNI** — don't add fields to manifests "in case we need them later". Add when the need is real.
@@ -25,17 +25,19 @@ description: Core design principles governing bridle
 - Commands receive arguments via `$ARGUMENTS` (single-string) or `$1`, `$2`, ... (positional). Pick the simpler form.
 - Prefer **describing intent** in command markdown over enumerating exact tool calls. Trust Claude to choose tools.
 
-## Plugin vs. template separation (no double-load)
+## Plugin vs. corpus separation (no double-load)
 
-The consumer owns the harness. The plugin owns the engine that maintains it. These two surfaces must not overlap.
+The consumer owns the corpus and the runtime config. The plugin owns the engine that maintains them. These surfaces must not overlap.
 
-- **Plugin root** (`commands/`, and `agents/`/`skills/` if they ever exist) is for `/bridle:*` meta-tools that *operate on* a harness — `add-rule`, `learn`, `audit`, `verify`, etc.
-- **`templates/.claude/`** is for everything the consumer should own and version-control — rules, project-facing commands, review agents, skills like `implement-change`.
-- **Invariant:** no artifact basename may exist in both `<plugin-root>/{agents,skills,commands}/` and `templates/.claude/{agents,skills,commands}/`. If both ship, both load when a consumer installs bridle and runs `generate-harness`, and the consumer can't cleanly override or version-control their copy.
-- When in doubt about where something belongs, ask: *does the consumer need to edit this for their project?* Yes → template. No → plugin root.
+- **Plugin root** (`commands/`, and `agents/` if any) is for `/bridle:*` meta-tools that *operate on* a corpus — `bootstrap`, `audit`, `synthesize`, `learn`, `verify`, `migrate`, etc.
+- **`templates/harness/`** is the v2 corpus scaffold — project-owned content, versioned alongside the consumer's code.
+- **`templates/.claude/`** is the consumer's plugin runtime config — `settings.json` and any project-local commands the consumer wants. Minimal in v2.
+- **Invariant:** no artifact basename may exist in both `<plugin-root>/commands/` and `templates/.claude/commands/`. If both ship, both load and the consumer cannot cleanly override.
+- When in doubt about where something belongs, ask: *does the consumer need to edit this for their project?* Yes → `templates/`. No → plugin root.
 
 ## Anti-Patterns
 - Premature abstraction in command instructions ("this could be configurable")
 - Speculative placeholders that no command references
 - Restating the global `CLAUDE.md` philosophy inside every command — link instead
 - Long enumerations of edge cases — describe the goal, let the agent reason
+- Re-introducing v1 vocabulary (guidance, guardrails, workflows) — use v2 terms (guides, sensors, flywheels, discipline)
