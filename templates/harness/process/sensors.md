@@ -18,9 +18,11 @@ Sensors do not run on Claude Code events — there are no hooks. They run inside
 
 | Command | Sensors that run |
 |---|---|
+| `/bridle:spec` (spec) | tracker-card-fetcher (if a card ID was provided) |
 | `/bridle:orient` (planning) | state-region |
 | `/bridle:check-drift` (implementation) | drift |
 | `/bridle:verify` (verification) | lint, type-check, test, build, drift, commit-message; proposes state updates from coverage |
+| `/bridle:review` (review) | review-functional, review-security (agents); spec-adherence check |
 | `/bridle:audit` (discipline) | drift, coverage, risk-fingerprint, traffic-topology |
 
 ## Contract shape
@@ -135,6 +137,26 @@ Validates conventional-commit format and absence of AI attribution.
 - **Inputs** — the staged commit message.
 - **Exit condition** — message matches `<type>(<scope>): <subject>`, title under 70 chars, no mention of Claude / AI agents / co-authors / tool attribution.
 - **Output** — pass/fail. On fail: the violated rule and a suggested fix.
+- **State writes** — none.
+
+## Sensor: tracker-card-fetcher
+
+Fetches a tracker card from Jira / Linear / GitHub Issues / Asana via MCP, if one is referenced.
+
+- **Trigger** — `/bridle:spec` (when an ID or URL is provided), occasionally `/bridle:learn` and `/bridle:review` to surface card metadata in artifacts.
+- **Inputs** — a card identifier (e.g., `PROJ-123`, a Linear URL, a GitHub Issue URL); the corresponding MCP server.
+- **Exit condition** — card fetched, or "card not reachable" message produced if the MCP server is offline or the user lacks access.
+- **Output** — title, description, acceptance criteria (if present), labels, links. The agent never edits the card unless the user explicitly asks.
+- **State writes** — none. Card metadata lands in `docs/specs/<file>.md` instead.
+
+## Sensor: spec-adherence
+
+Walks the spec's acceptance criteria against the current diff.
+
+- **Trigger** — `/bridle:review` (review phase).
+- **Inputs** — the spec (`docs/specs/<file>.md`) and the diff.
+- **Exit condition** — every criterion is met *with evidence* (a test, an output, a manual check).
+- **Output** — per-criterion pass/fail with evidence link. A criterion missing evidence fails.
 - **State writes** — none.
 
 ---

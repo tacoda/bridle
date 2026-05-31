@@ -14,9 +14,15 @@ This command does four things:
 
 ## Steps
 
+### 0. Confirm a spec exists
+
+Find the most recent file under `docs/specs/`. If none exists → redirect to `/bridle:spec`; do not proceed.
+
+Read the spec's `tracker_card` field (if any). Carry it forward — every artifact produced from this orientation onward references it.
+
 ### 1. Identify the region
 
-If `$ARGUMENTS` describes the task, use that. Otherwise infer from recent conversation. The region is a set of file paths or a logical area — "the auth middleware", "the order checkout flow", "the migrations directory".
+If `$ARGUMENTS` describes the task, use that. Otherwise use the spec's title / intent to infer. The region is a set of file paths or a logical area — "the auth middleware", "the order checkout flow", "the migrations directory".
 
 For each candidate path, find the matching `harness/idioms/<stack>/` folder by reading the stack registry in `harness/state/CODEBASE_STATE.md`. If multiple stacks apply (a polyglot repo), load all relevant idiom folders.
 

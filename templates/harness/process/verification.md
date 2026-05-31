@@ -22,36 +22,16 @@ The verification phase exists to make this IRON LAW operable.
 
 The agent invokes this command, then reads its full output — not the summary. Stale evidence is not evidence.
 
-### 2. Self-review on the diff
+### 2. Confirm or fix
 
-A second pass. The agent reviews its own diff for:
-
-- Adherence to the approved plan.
-- Adherence to the loaded principles, idioms, domain invariants.
-- Surface-level smells the sensors missed (dead code, misleading names, missing edge cases).
-- IRON LAW violations.
-
-Self-review is a separate activity from running sensors. Sensors verify mechanically; self-review verifies semantically.
-
-### 3. Confirm or fix
-
-- **Sensors pass + review clean** → proceed to the gate.
+- **Sensors pass** → proceed to the gate.
 - **Sensors fail** → return to the implementation phase. Do not "fix forward" inside verification.
-- **Review surfaces issues** → return to implementation. Verification is not the place to write new code.
 
-### 4. State updates
+Semantic review (spec adherence, review-agent findings, PR comments) moves to the **review phase** next. Verification is now mechanical only.
+
+### 3. State updates
 
 Where `/bridle:verify` proposed state-layer diffs, the user reviews and accepts or edits per the scaffolding safety contract. State updates land in this phase, not after the commit.
-
-### 5. Respond to review (when a PR exists)
-
-When PR comments arrive, walk through them. For each comment:
-
-- Propose a fix.
-- Apply with confirmation.
-- Mark the thread resolved when the fix lands.
-
-Re-run `/bridle:verify` after each comment-driven change. Past verification does not carry forward across edits.
 
 ## Sensors
 
@@ -88,10 +68,9 @@ A sensor that *runs* and *exits successfully* is evidence. A sensor that was run
 To exit verification:
 
 1. Every applicable sensor exited successfully **in this turn**.
-2. Self-review surfaced no issues, or issues were addressed and sensors re-run.
-3. State-layer diffs proposed by `/bridle:verify` were accepted or edited.
+2. State-layer diffs proposed by `/bridle:verify` were accepted or edited.
 
-Only then: proceed to release.
+Only then: proceed to **review** (`/bridle:review`).
 
 ## Artifacts
 

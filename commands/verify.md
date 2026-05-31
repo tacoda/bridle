@@ -27,23 +27,17 @@ Per `harness/process/sensors.md`, run the verification-phase sensors. Read each 
 
 Run independent sensors in parallel. Read full output, not summaries. Exit code 0 = pass; otherwise = fail.
 
-### 2. Spawn review agents (when present)
+### 2. Combine sensor findings
 
-If `.claude/agents/review-functional.md` and `.claude/agents/review-security.md` exist in the consumer's repo, spawn them in parallel on the current diff. These are semantic complements to the mechanical sensors.
-
-If an agent is not present, skip it and note "skipped" in the report.
-
-### 3. Combine findings
-
-Merge sensor failures and agent findings into a single ordered list, grouped by severity:
+Merge sensor failures into a single ordered list, grouped by severity:
 
 - **blocker** — IRON LAW violations, sensor exit non-zero.
-- **major** — GOLDEN RULE deviations, agent findings marked major.
-- **minor** — agent findings marked minor.
+- **major** — GOLDEN RULE deviations.
+- **minor** — surface-level findings.
 
-Deduplicate findings raised by multiple agents.
+Semantic review (review-functional, review-security, spec adherence) moves to `/bridle:review`, the next phase. Verify is mechanical only.
 
-### 4. Propose state-layer updates
+### 3. Propose state-layer updates
 
 For each touched region (per the diff), propose updates to `harness/state/CODEBASE_STATE.md`:
 
@@ -55,7 +49,7 @@ If an active migration in `harness/state/migrations/active/` was advanced by the
 
 Present each proposed state update as a diff. **Do not write — ask the user to accept or edit per the scaffolding safety contract.**
 
-### 5. Report
+### 4. Report
 
 ```
 ## Verification
@@ -68,8 +62,6 @@ Present each proposed state update as a diff. **Do not write — ask the user to
 | build | pass/fail |
 | drift | pass/fail |
 | commit-message | pass/fail/(deferred) |
-| review-functional | <findings count> / (skipped) |
-| review-security | <findings count> / (skipped) |
 
 ### Findings
 <numbered list, grouped by severity>
@@ -78,8 +70,10 @@ Present each proposed state update as a diff. **Do not write — ask the user to
 <diff per file>
 
 ### Verdict
-<one of: ship / fix blockers first / discuss>
+<one of: proceed to review / fix blockers first / discuss>
 ```
+
+After a passing verdict, the next step is `/bridle:review` — semantic correctness against the spec.
 
 ## Rules
 

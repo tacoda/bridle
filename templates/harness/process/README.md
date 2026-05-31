@@ -4,17 +4,19 @@ Phase definitions and gate conditions for the development workflow. "What happen
 
 ## What lives here
 
-Four phases:
+Six phases:
 
-- `planning.md` — turning intent into a plan. Entry: a task is named. Gate: an approved plan exists.
+- `spec.md` — capturing intent. Entry: an idea or tracker card. Gate: approved spec with explicit acceptance criteria.
+- `planning.md` — turning the approved spec into a plan. Entry: spec approved. Gate: plan approved.
 - `implementation.md` — writing the change. Entry: plan approved. Gate: tests pass, sensors clean.
-- `verification.md` — confirming the change is correct. Entry: implementation gate passed. Gate: commit ready.
-- `release.md` — landing and announcing the change. Entry: commit ready. Gate: change deployed and recorded.
+- `verification.md` — mechanical correctness check. Entry: implementation gate passed. Gate: every sensor green this turn.
+- `review.md` — semantic correctness check (spec adherence + review agents + PR comments). Entry: verification gate passed. Gate: no blockers, AC met.
+- `release.md` — landing and announcing. Entry: review gate passed. Gate: change deployed and recorded.
 
 Two cross-cutting references:
 
-- `modes.md` — pacing modes (paired / solo / autopilot). Orthogonal to the four phases; modes change *how* phases run, not *what* happens.
-- `sensors.md` — sensor contracts (lint, type-check, test, build, drift, coverage, risk-fingerprint, traffic-topology, state-region, commit-message). Each sensor declares its trigger, inputs, exit condition, output, and any state writes.
+- `modes.md` — pacing modes (paired / solo / autopilot). Orthogonal to the six phases; modes change *how* phases run, not *what* happens.
+- `sensors.md` — sensor contracts (lint, type-check, test, build, drift, coverage, risk-fingerprint, traffic-topology, state-region, commit-message, tracker-card-fetcher). Each sensor declares its trigger, inputs, exit condition, output, and any state writes.
 
 Each phase doc enumerates:
 
@@ -23,6 +25,12 @@ Each phase doc enumerates:
 - **Sensors** — what runs during the phase (full contracts in `sensors.md`).
 - **Gate condition** — what must be true to exit.
 - **Artifacts** — what gets written (specs, plans, ADRs, threat models, commits, postmortems) and where.
+
+## Tracker card threading
+
+The **spec** phase captures a tracker card identifier (Jira, Linear, GitHub Issues, Asana, etc.) when one is provided. The reference lives in the spec's frontmatter and is carried forward by every downstream phase — PR descriptions, postmortems, follow-up cards, learning captures all link back to the original card.
+
+If no tracker card is provided, each phase asks the user for the relevant input (spec content, plan deviations, review approvers, release notes) directly.
 
 ## Activation
 

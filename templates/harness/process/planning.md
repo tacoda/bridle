@@ -1,10 +1,12 @@
 # Planning
 
-The phase that turns intent into an approved plan, before code is written.
+The phase that turns an approved spec into an approved plan, before code is written.
 
 ## Entry condition
 
-A task is named — a feature, bug, refactor, or follow-up. The task has a champion (the user) and a destination (a branch, a worktree, a PR).
+An **approved spec** exists in `docs/specs/` with explicit acceptance criteria. If not, return to the spec phase first (`/bridle:spec`).
+
+The spec carries the task's tracker card reference (if any) in its frontmatter. Every artifact written in this phase carries that same reference forward.
 
 ## Activities
 
@@ -25,11 +27,10 @@ Run `/bridle:orient`. It identifies the touched region, lazy-loads matching idio
 
 ### 3. Frame the work
 
-Pick the right entry artifact for the task's shape:
+Pick the right supporting artifact for the task's shape (the spec is already in hand from the spec phase):
 
-| Task shape | Entry artifact | Saved to |
+| Task shape | Supporting artifact | Saved to |
 |---|---|---|
-| Rough idea, scope unclear | Spec | `docs/specs/YYYY-MM-DD-<topic>.md` |
 | Proposal needing feedback before commitment | RFC | `docs/rfcs/NNNN-<slug>.md` |
 | Decision already taken, needs recording | ADR | `docs/adrs/NNNN-<slug>.md` |
 | Security-relevant feature | Threat model | `docs/threats/<feature>.md` |
@@ -70,11 +71,12 @@ In paired mode this gate is explicit. In solo mode the agent stops at this gate 
 
 | Kind | Location |
 |---|---|
-| Spec | `docs/specs/YYYY-MM-DD-<topic>.md` |
 | RFC | `docs/rfcs/NNNN-<slug>.md` |
 | ADR | `docs/adrs/NNNN-<slug>.md` |
 | Threat model | `docs/threats/<feature>.md` |
 | Plan | `docs/plans/YYYY-MM-DD-<topic>.md` |
+
+Each artifact carries the spec's tracker card reference forward when one was provided.
 
 ## Anti-patterns
 
