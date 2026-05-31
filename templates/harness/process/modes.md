@@ -1,8 +1,10 @@
 # Pacing Modes
 
+**Active mode: paired**
+
 How the agent paces work. Orthogonal to the four phases — modes change *how* phases run, not *what* happens in them.
 
-Set by `/bridle:mode <paired|solo|autopilot>`. Default: paired.
+Set by `/bridle:mode <paired|solo|autopilot>`. The `**Active mode:**` line above is the source of truth and is updated in place by the command.
 
 ## paired
 

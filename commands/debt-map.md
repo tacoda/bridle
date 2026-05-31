@@ -1,31 +1,54 @@
 ---
-description: Build a heatmap of which parts of the codebase carry the most harness-rule debt
+description: Heatmap of which regions carry the most corpus debt — drift, low coverage, high risk, churn
 ---
 
-Cross-reference rules against the codebase and produce a debt heatmap by directory. Read-only.
+Build a debt heatmap by region, sourced from State and a fresh drift pass. Read-only.
 
 ## Steps
 
-1. **Inventory rules.** Read every `.claude/rules/*.md`. For each, identify the prohibited or required pattern (the "what NOT to do" lines and "always do X" lines).
+### 1. Preflight
 
-2. **Walk the codebase.** Spawn one subagent per rule (in parallel, batched in a single call) to count occurrences of the rule's pattern. Each subagent returns:
-   - File paths that violate the rule
-   - Count per top-level directory
+- If `harness/state/CODEBASE_STATE.md` does not exist → run `/bridle:bootstrap` or `/bridle:audit` first.
 
-3. **Aggregate by top-level directory.** Build a matrix:
+### 2. Identify regions
 
-   |  | rule-1 | rule-2 | rule-3 | ... | total |
-   |---|---|---|---|---|---|
-   | `src/auth/` | 3 | 0 | 5 | | 8 |
-   | `src/billing/` | 1 | 2 | 0 | | 3 |
-   | ... | | | | | |
+Read regions from `harness/state/CODEBASE_STATE.md`. Each region is a top-level source directory with declared idioms and coverage.
 
-4. **Surface the top three pressure points** — directories with the highest total. For each, name the dominant rule and a one-sentence "first move" suggestion (e.g., "extract the duplicated query helpers in `src/auth/`").
+### 3. Gather signals per region
 
-5. **Recommend.** One sentence on what to clean up first, why, and which command to run (`/bridle:touch-clean`, `/bridle:smell`, or a manual refactor).
+For each region:
+
+- **Drift count** — IRON LAW + GOLDEN RULE violations from a fresh drift pass (see `harness/process/sensors.md` → drift).
+- **Coverage** — % from `state/CODEBASE_STATE.md`.
+- **Risk fingerprint** — from `state/risk-fingerprints.md`.
+- **Churn signal** — from `state/traffic-topology.md`.
+- **Active migrations affecting the region** — from `state/migrations/active/`.
+
+### 4. Build the matrix
+
+```
+| Region | IRON | GOLDEN | Coverage | Risk | Churn (30d) | Migrations | Debt score |
+|---|---|---|---|---|---|---|---|
+| `src/auth/` | 2 | 5 | 64% | high | 18 commits | 1 | 14 |
+| `src/billing/` | 0 | 1 | 89% | low | 3 commits | 0 | 1 |
+| ... | | | | | | | |
+```
+
+Debt score = IRON × 5 + GOLDEN × 1 + (100 − coverage) × 0.1 + risk_weight + churn / 5.
+
+### 5. Surface top pressure points
+
+The top three regions by debt score. For each, name the dominant signal (IRON-heavy, GOLDEN-heavy, coverage-poor, etc.) and a one-sentence "first move" suggestion.
+
+### 6. Recommend
+
+End with a numbered list of suggested next commands:
+1. `/bridle:check-drift` against the top region.
+2. `/bridle:audit` if drift is high *and* coverage is low (corpus may be stale).
+3. Manual refactor session for high-risk + high-churn regions.
 
 ## Rules
 
-- Read-only. No edits.
-- Skip non-auditable rules (purely philosophical) and note the count of skipped rules in the output.
-- Cap the matrix at 15 directories — group the rest under "other".
+- Read-only.
+- Cap the matrix at 15 regions; group the rest under "other".
+- If a region has zero declared idioms, flag it explicitly — no debt is measurable without rules to check against.

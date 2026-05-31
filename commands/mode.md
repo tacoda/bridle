@@ -1,21 +1,21 @@
 ---
-description: Read or set the bridle execution mode (paired, solo, or autopilot)
+description: Read or set the bridle pacing mode (paired, solo, or autopilot)
 argument-hint: "[paired|solo|autopilot]"
 ---
 
-Read or set the bridle execution mode by editing `.claude/rules/bridle-mode.md`.
+Read or set the pacing mode by editing `harness/process/modes.md`.
 
-With no argument, print the current mode. With `paired`, `solo`, or `autopilot`, update the rule and confirm the change.
+With no argument, print the current mode. With `paired`, `solo`, or `autopilot`, update the file and confirm.
 
 ## Steps
 
-1. **Resolve the rule.** Look for `.claude/rules/bridle-mode.md`.
-   - If `.claude/rules/` does not exist, suggest `/bridle:generate-harness` and stop.
-   - If the rule is missing but `.claude/rules/` exists, scaffold it from `${CLAUDE_PLUGIN_ROOT}/templates/.claude/rules/bridle-mode.md` and report that the rule was created at the paired default.
+1. **Resolve the file.** Look for `harness/process/modes.md`.
+   - If `harness/` does not exist → suggest `/bridle:bootstrap` and stop.
+   - If the file is missing but `harness/process/` exists → scaffold from `${CLAUDE_PLUGIN_ROOT}/templates/harness/process/modes.md` and confirm at the paired default.
 
 2. **Parse `$ARGUMENTS`:**
-   - Empty → read the rule, find the `**Active mode: <X>**` line, print the current mode.
-   - `paired`, `solo`, or `autopilot` → swap the `**Active mode: <X>**` line to the chosen value. Use exact-string replacement; do not rewrite the rest of the rule.
+   - Empty → read the file, find the `**Active mode: <X>**` line, print the current mode.
+   - `paired`, `solo`, or `autopilot` → swap the `**Active mode: <X>**` line to the chosen value. Use exact-string replacement; do not rewrite the rest of the file.
    - Anything else → print valid options (`paired`, `solo`, `autopilot`) and stop.
 
 3. **Confirm the change.** Print:
@@ -24,11 +24,12 @@ With no argument, print the current mode. With `paired`, `solo`, or `autopilot`,
      - **paired** — agent asks for feedback at every phase boundary.
      - **solo** — agent iterates without asking; stops and reports if anything is unclear.
      - **autopilot** — agent runs end-to-end without asking; logs assumptions; user reviews at the end.
-   - Note that mode is per-project and version-controlled with the consumer's `.claude/rules/`.
+   - Note that mode is per-project and version-controlled with `harness/process/modes.md`.
 
 ## Rules
 
-- Mode lives in the consumer's project, not in the plugin. Do not write outside `.claude/rules/bridle-mode.md`.
-- This command edits exactly one line. If the rule's structure has been edited by the user, preserve everything else.
-- Paired is the default; the rule ships with paired set.
+- Mode lives in the consumer's project, not in the plugin. Do not write outside `harness/process/modes.md`.
+- This command edits exactly one line. If the file's structure has been edited by the user, preserve everything else.
+- Paired is the default; the file ships with paired set.
 - No mode bypasses the scaffolding safety contract, and no mode auto-publishes commits or pushes — those stay user-driven.
+- Mode changes do **not** require a reload prompt — the mode line is consulted fresh by `/bridle:orient` at planning entry, not ambient.

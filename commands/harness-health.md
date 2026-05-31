@@ -1,55 +1,81 @@
 ---
-description: Dashboard of harness health — rule freshness, internal consistency, last learn cadence, and workflow coverage
+description: Health dashboard — corpus freshness, layer balance, flywheel cadence, inbox backlog, internal consistency
 ---
 
-Produce a single-page health report for the project's harness. Read-only.
+Produce a single-page health report for the v2 harness. Read-only.
 
 ## Steps
 
-### 1. Rule freshness
-- Total rules in `.claude/rules/`
-- Rules updated within 30 / 90 / 365 days (count each)
-- Rules unchanged for 365+ days (list filenames)
+### 1. Preflight
 
-### 2. Workflow coverage
-- `.claude/agents/*.md` — count, list filenames
-- `.claude/commands/*.md` — count, list filenames
-- `.claude/skills/*/SKILL.md` — count, list skill names
+- If `harness/` does not exist → suggest `/bridle:bootstrap` and stop.
 
-### 3. Internal consistency
-For each rule, agent, command, and skill:
-- Does its frontmatter parse?
-- Is `description:` present and non-empty?
-- For rules with `paths:`, do any of the globs match zero files in the repo? (orphan scope)
-- Do any two rules contradict each other? Look for direct opposites in the body (e.g., one says "always X", another says "never X" in the same context). Flag candidates for human review — do not auto-resolve.
+### 2. Corpus freshness
+
+For each layer (`principles/`, `idioms/`, `domain/`, `state/`, `process/`):
+
+- Total files (excluding READMEs).
+- Files updated within 30 / 90 / 365 days.
+- Files unchanged for 365+ days.
+
+### 3. Layer balance
+
+| Layer | File count | Fresh (<90d) | Stale (>365d) |
+|---|---|---|---|
+| principles/ | 5 | 5 | 0 |
+| idioms/ | <N> | <X> | <Y> |
+| domain/ | <N> | <X> | <Y> |
+| state/ | <N> | <X> | <Y> |
+| process/ | 6 | 6 | 0 |
+
+Flag imbalances:
+- Zero idioms → bootstrap incomplete or no stack detected.
+- Zero domain → no business rules captured (acceptable in a fresh install).
+- State files unchanged 90+ days → state-region sensor may not be running.
 
 ### 4. Flywheel cadence
-- Days since the most recent rule modification (proxy for last `/bridle:learn`)
-- Number of rule modifications in the last 30 days
 
-### 5. Render the dashboard
+- **Inbox backlog** — items in `harness/learning/inbox/`. If > 5, the Learning flywheel is stalling.
+- **Promoted in last 30 days** — files in `learning/promoted/` with `promoted_at` in the last 30 days.
+- **Archived in last 30 days** — files in `archive/` with `archived_at` in the last 30 days.
+- **Days since last `/bridle:audit`** — proxy: oldest reconcile date among state files.
+
+### 5. Internal consistency
+
+For each corpus file:
+- Does frontmatter parse?
+- For idiom files, is a `Traces to:` footer present?
+- Do any two files contradict each other on a known axis? Flag for human review — do not auto-resolve.
+
+For state files: check that referenced regions exist on disk.
+
+### 6. Render the dashboard
 
 ```
-Harness Health
-==============
-Rules:        N total / X fresh (<30d) / Y stale (>365d)
-Workflows:    A agents / C commands / S skills
+Harness Health — <date>
+========================
+Corpus:       N total / X fresh (<90d) / Y stale (>365d)
+By layer:     principles <a> · idioms <b> · domain <c> · state <d> · process <e>
+Flywheel:     inbox <I> / promoted (30d) <P> / archived (30d) <A>
+Last audit:   <D> days ago
 Consistency:  ✓ all parse / W warnings (list)
-Flywheel:     last update D days ago / N updates in last 30d
 
 Status: 🟢 healthy / 🟡 attention needed / 🔴 stale
 ```
 
 Status thresholds:
-- 🟢 — no warnings, last update <60 days, no rules unchanged 365+ days
-- 🟡 — any warning OR last update 60–180 days OR 1–3 rules unchanged 365+ days
-- 🔴 — multiple warnings OR last update 180+ days OR 4+ rules unchanged 365+ days
+- 🟢 — no warnings, inbox ≤ 5, last audit <60 days, no stale files.
+- 🟡 — any warning, OR inbox 6–15, OR last audit 60–180 days, OR 1–3 stale files.
+- 🔴 — multiple warnings, OR inbox >15, OR last audit >180 days, OR 4+ stale files.
 
-### 6. Recommend one or two actions.
-End with a numbered list of suggested next commands (e.g., `/bridle:stale-rules`, `/bridle:retro`).
+### 7. Recommend
+
+End with a numbered list of suggested next commands:
+1. `/bridle:audit` (if inbox is deep or last audit is old).
+2. `/bridle:synthesize` (if inbox has items but audit is not yet needed).
+3. `/bridle:show-corpus` (for a layer-by-layer view).
 
 ## Rules
 
 - Read-only. No edits.
-- Don't run the review agents — that's `/bridle:verify`. This is meta-state about the harness itself.
-- If `.claude/` does not exist, suggest `/bridle:generate-harness` and stop.
+- Don't run the review agents — that is `/bridle:verify`. This is meta-state about the harness itself.
