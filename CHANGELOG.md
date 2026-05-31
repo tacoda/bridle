@@ -4,6 +4,78 @@ All notable changes to bridle are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] — 2026-05-30
+
+A foundational redesign. The five-pillar model (`Guidance / Guardrails / Workflows / Flywheel / Discipline`) is replaced by a layered corpus organized by **epistemic source**, exercised through **four roles**. Skills are gone; their content is re-encoded as **process phase docs**. The harness becomes a self-maintaining system with two flywheels.
+
+### Breaking changes
+
+- **Layout shift.** The consumer's harness now lives at `harness/` (project-owned, versioned alongside code), not `.claude/rules/`. `.claude/` becomes plugin runtime only (settings + agents).
+- **No more `HARNESS.md`.** The standalone philosophy doc is dropped. The model is implemented by the plugin and documented in `harness/README.md` plus each layer's README.
+- **Skills are gone.** Their content lives in `harness/process/{spec,planning,implementation,verification,review,release}.md`. v1 skill files are kept in `templates/v1-archive/` for `/bridle:migrate` reference only.
+- **Placeholder convention dropped.** No `{{ PLACEHOLDER }}` tokens in v2 templates. `/bridle:bootstrap` infers and writes real content directly from project context (manifest, README, git, code).
+- **Command surface refreshed.** 11 v1 commands removed (`add-feature-doc`, `scope-rule`, `new-skill`, `run-skill`, `patch-harness`, `touch-clean`, `stale-rules`, `retro`, `generate-harness`, `check`, `add-rule`). 3 new (`bootstrap`, `audit`, `synthesize`). 1 renamed (`show-rules` → `show-corpus`). 2 new lifecycle (`spec`, `review`).
+- **Six phases, not four.** Spec is added upstream of planning; review is added between verification and release. Verification is now narrowly mechanical; review carries semantic load (spec adherence, review agents, PR comments).
+
+### Added
+
+- **Corpus model.** Five layers organized by knowledge type:
+  - `principles/` — universal engineering truths (SOLID, coupling/cohesion, separation of concerns, information hiding, security). Each cites canonical literature (Martin, Constantine, Dijkstra, Parnas, Saltzer & Schroeder).
+  - `idioms/<stack>/` — stack-specific patterns; each ends with a `Traces to:` footer pointing at a principle.
+  - `domain/` — business rules and invariants the agent cannot derive from code. Ships empty.
+  - `state/` — empirical map of codebase activation. Coverage, risk fingerprints, traffic topology, active migrations.
+  - `process/` — phase definitions (spec / planning / implementation / verification / review / release) plus `modes.md` and `sensors.md`.
+
+- **Two flywheels.** Learning (additive: novel reasoning → `learning/inbox/` → `/bridle:synthesize` → corpus layer) and Pruning (subtractive: `/bridle:audit` finds discrepancies → human gate → `archive/`).
+
+- **Sensors.** 10 sensor contracts in `harness/process/sensors.md`: lint, type-check, test, build, drift, coverage, risk-fingerprint, traffic-topology, state-region, commit-message, tracker-card-fetcher, spec-adherence.
+
+- **Lifecycle commands.** Six commands the agent invokes inside process phases: `/bridle:spec` (spec entry), `/bridle:orient` (planning entry), `/bridle:check-drift` (implementation exit), `/bridle:verify` (verification gate), `/bridle:review` (review gate), `/bridle:learn` (post-commit).
+
+- **Flywheel commands.** `/bridle:bootstrap` (initial v2 install), `/bridle:audit` (dual flywheel — absorbs v1 `/retro` and `/stale-rules`), `/bridle:synthesize` (inbox → corpus).
+
+- **Tracker card threading.** `/bridle:spec` captures a Jira / Linear / GitHub Issues / Asana card reference via MCP. Every downstream artifact (plan, PR, follow-up cards, learning captures) inherits it. No-tracker installs ask the user for input directly.
+
+- **`/bridle:migrate`.** v1 → v2 upgrade command. Backs up `.claude/` to `.claude.v1-backup/` (refuses to clobber existing backup), builds a full mapping table, supports `--dry-run` and `--resume`, follows the scaffolding safety contract throughout. Uses `templates/v1-archive/.claude/rules/` as the reference set to distinguish stock-and-unchanged files (safe to replace with v2 content) from customizations (preserved as side files).
+
+- **Reload handshake.** Flywheel commands that write ambient corpus content end with a reload prompt (`/clear` and re-prompt). `/bridle:learn` is exempt (writes to inbox, not ambient).
+
+- **Bridle dogfoods itself.** Bridle's own `.claude/rules/` is removed; bridle's `harness/` carries the same five layers a consumer's would. The v2-redesign migration is tracked in `harness/state/migrations/active/v2-redesign.md`.
+
+### Changed
+
+- **`CLAUDE.md`** is now orienting bits + corpus index (~30-40 lines). Skills table, change-approval flow, TDD workflow all move into the corpus.
+- **`/bridle:verify`** runs mechanical sensors only and proposes state-layer updates. Semantic review moved to `/bridle:review`.
+- **`/bridle:learn`** writes to `harness/learning/inbox/` only. Promotion via `/bridle:synthesize`.
+- **Conventional-commit scopes** use v2 vocabulary: `corpus`, `commands`, `flywheel`, `harness`, `templates`, `manifest`, `marketplace`.
+
+### Upgrading from v1.x
+
+```
+/bridle:migrate --dry-run   # see the planned mapping
+/bridle:migrate             # execute, with confirmations at each step
+```
+
+The migration:
+
+1. Backs up `.claude/` → `.claude.v1-backup/`.
+2. Walks every v1 file and proposes a v2 destination.
+3. Preserves consumer customizations as `_customizations/` side files.
+4. Writes the v2 corpus.
+5. Synthesizes a refreshed `CLAUDE.md` (proposes section-by-section if one exists).
+6. Leaves `harness/.migrated-from-v1` as a marker.
+7. Ends with a reload prompt.
+
+The backup remains until you remove it manually.
+
+### Removed
+
+- `HARNESS.md` (root and template).
+- `.claude/rules/` model — replaced by `harness/`.
+- 11 v1 commands and the entire skills concept.
+- `{{ PLACEHOLDER }}` token convention.
+- v1's "five pillars" vocabulary (Guidance / Guardrails / Workflows / Flywheel / Discipline) — replaced by four **roles** (Guides / Sensors / Flywheels / Discipline).
+
 ## [1.3.0] — 2026-05-06
 
 ### Added
