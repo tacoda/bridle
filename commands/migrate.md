@@ -71,7 +71,8 @@ Stock v1 skills are absorbed into the process docs:
 |---|---|
 | brainstorm, rfc, adr, threat-model, onboard, worktree | `harness/process/planning.md` |
 | implement-change, subagent-tasks, fix-bug, refactor, investigate-perf | `harness/process/implementation.md` |
-| finish-branch, respond-to-review | `harness/process/verification.md` |
+| finish-branch | `harness/process/verification.md` |
+| respond-to-review | `harness/process/review.md` (review phase, not verification) |
 | release, postmortem | `harness/process/release.md` |
 
 The v2 process docs already absorb these — the plugin ships them. The v1 SKILL.md files are not moved; they are noted in the backup only.
@@ -88,7 +89,9 @@ The v2 process docs already absorb these — the plugin ships them. The v1 SKILL
 
 #### Features
 
-`.claude/features/*.md` → `harness/domain/<filename>.md`. Each feature doc becomes a domain entry (locked decision #11 said domain ships empty, but consumer-authored content moves in here as the consumer's existing domain content).
+`.claude/features/*.md` → `harness/domain/<filename>.md`. Each consumer-authored feature doc becomes a domain entry (locked decision #11 said domain ships empty, but consumer-authored content moves in here as the consumer's existing domain content).
+
+**Skipped:** `features/_template.md` and `features/README.md` are v1 system files (the feature-doc template and its README), not consumer content. They are not migrated — the v2 corpus has no feature-doc system. Backup retains them.
 
 #### Settings
 

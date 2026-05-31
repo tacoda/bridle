@@ -14,7 +14,7 @@ Find the spec file — most recent under `docs/specs/` matching the task. If the
 
 ### 2. Spawn review agents
 
-If `.claude/agents/review-functional.md` and `.claude/agents/review-security.md` exist, spawn them in parallel on the current diff.
+Spawn every agent matching `.claude/agents/review-*.md` in parallel on the current diff. The default v2 set is `review-functional` and `review-security`; teams may add more (`review-performance`, `review-accessibility`, project-specific reviewers).
 
 Each agent returns a numbered list of findings, graded:
 - **blocker** — must be fixed before release.

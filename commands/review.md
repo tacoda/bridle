@@ -19,14 +19,14 @@ Note the spec's `tracker_card` field if present — every artifact this phase pr
 
 ### 2. Spawn review agents
 
-If `.claude/agents/review-functional.md` and `.claude/agents/review-security.md` exist in the consumer's repo, spawn them in parallel on the current diff.
+Spawn every agent matching `.claude/agents/review-*.md` in parallel on the current diff. The default v1 → v2 set is `review-functional` and `review-security`; consumers may add more (`review-performance`, `review-accessibility`, project-specific reviewers).
 
 Each agent returns numbered findings graded:
 - **blocker** — must be fixed before release.
 - **major** — fix in this PR, or open a follow-up tracker card.
 - **minor** — defer or fix; user decides.
 
-If an agent is missing, skip it and note "skipped" in the report.
+If no `review-*.md` agents exist, note "no review agents configured" in the report and proceed to the spec-adherence check.
 
 ### 3. Check spec adherence
 
