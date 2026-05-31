@@ -1,35 +1,69 @@
 ---
-description: Convert review feedback or a surfaced pattern into a rule update — the core flywheel action
-argument-hint: "[brief description of the feedback or pattern]"
+description: Capture novel reasoning to harness/learning/inbox/ for later synthesis into the corpus
+argument-hint: "[brief description of the lesson]"
 ---
 
-Convert the feedback in `$ARGUMENTS` into an addition to the harness. If `$ARGUMENTS` is empty, ask: "What's the lesson?"
+Stage a learning candidate to the inbox. The **post-commit lifecycle command** and the entry point to the Learning flywheel.
 
-This is the flywheel's load-bearing command: every time review surfaces a pattern, it should become a rule so the next conversation already knows.
+`/bridle:learn` does **not** write to the corpus directly. It writes to `harness/learning/inbox/` only. Promotion happens later, via `/bridle:synthesize`.
 
 ## Steps
 
-1. **Restate the lesson** in one sentence. Confirm with the user.
+### 1. Restate the lesson
 
-2. **Identify the home for it:**
-   - List `.claude/rules/*.md` with their `description:` fields.
-   - Pick the most relevant existing rule.
-   - If no existing rule fits, propose creating a new one with `/bridle:add-rule`.
+In one sentence, capture what was learned. If `$ARGUMENTS` is empty, ask: "What's the lesson?"
 
-3. **Draft the update.** Show:
-   - The current rule body (or "new rule")
-   - The proposed addition (specific imperative guidance, anti-patterns if relevant, one concrete example)
-   - The full diff
+### 2. Classify
 
-4. **Ask for feedback.** The user may rewrite, narrow the scope, or reject.
+| Question | Answer determines |
+|---|---|
+| Is this universal, or stack-specific? | Suggested layer: `principles` vs `idioms` |
+| Is this about business rules? | Suggested layer: `domain` |
+| Is this about how we work? | Suggested layer: `process` |
+| How confident? | `high` / `medium` / `low` |
 
-5. **Apply** once approved.
+### 3. Write the inbox candidate
 
-6. **Confirm propagation.** State that the next time a matching file is touched, this rule will auto-load. Suggest re-running `/bridle:verify` against the diff to test.
+Create `harness/learning/inbox/<YYYY-MM-DD>-<slug>.md`:
+
+```markdown
+---
+captured_at: <ISO datetime>
+captured_by: /bridle:learn
+confidence: <high | medium | low>
+suggested_layer: <principles | idioms | domain | process>
+---
+
+# <One-line title>
+
+## What happened
+<The situation. What the agent encountered that was not covered.>
+
+## The judgment call
+<What the agent decided, and why.>
+
+## Suggested rule
+<The pattern, if any, that should become a corpus entry.>
+```
+
+Slug is a kebab-case short form of the title (e.g., `expand-contract-for-not-null-columns`).
+
+### 4. Confirm
+
+Show the user the inbox file path and a one-line preview. **Do not write to any corpus layer.** Tell the user: "Captured to inbox. Run `/bridle:synthesize` to promote when ready."
 
 ## Rules
 
-- One lesson per `/learn` invocation. Don't bundle unrelated feedback.
-- Lessons describe *patterns*. If the feedback is "this specific function is wrong", fix the function — don't write a rule.
-- Rules should be falsifiable. Prefer "always do X" or "never do Y" over "consider X".
-- If the same lesson keeps coming up across `/learn` invocations, propose extracting it into its own rule via `/bridle:add-rule`.
+- One lesson per `/bridle:learn` invocation.
+- Lessons describe *patterns*, not specific code defects. A specific bug → fix the code; only the *pattern* of bug becomes a learning.
+- Inbox writes do **not** require a reload prompt — the inbox is not ambient. The reload happens at `/bridle:synthesize`, which writes to a corpus layer (per locked decision #15 in `2.0-PLAN.md`).
+
+## When this fires
+
+Called at the post-commit step of `harness/process/release.md`. If during the work the agent made a judgment call not covered by the corpus, run `/bridle:learn` to capture it.
+
+If nothing novel surfaced, do not invent a lesson. An empty `/bridle:learn` invocation is allowed — the right response is "nothing to capture this commit."
+
+## The Learning flywheel
+
+Inbox → human gate → `/bridle:synthesize` → corpus layer. `/bridle:learn` is step 1. The flywheel does not turn until `/bridle:synthesize` runs.

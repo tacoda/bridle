@@ -1,46 +1,69 @@
 ---
-description: Analyze the codebase and propose high-level and specific context additions to CLAUDE.md
+description: Orient to the current task — identify region, lazy-load matching idioms, surface state and invariants
+argument-hint: "[task description, defaults to inferring from the conversation]"
 ---
 
-Walk the codebase, distill what's there, and propose additions to `CLAUDE.md`.
+Orient the agent at the start of a task. The **planning-entry lifecycle command**.
+
+This command does four things:
+
+1. Identify the **region** the task touches.
+2. Lazy-load the matching `harness/idioms/<stack>/` folder, if not already loaded.
+3. Surface ambient invariants — principles, domain rules, modes — that apply.
+4. Run the **state-region** sensor: read `harness/state/CODEBASE_STATE.md` and `harness/state/migrations/active/` for what is known about the region.
 
 ## Steps
 
-### 1. Survey the codebase
+### 1. Identify the region
 
-Read whichever exist:
-- Top-level directory listing (one level)
-- Build/package files: `package.json`, `pyproject.toml`, `composer.json`, `Cargo.toml`, `go.mod`, `Gemfile`
-- `README.md`
-- `.github/workflows/`, `.gitlab-ci.yml`, `.circleci/`
-- `git log --oneline -20` for recent activity signals
-- Identify the largest directories under `src/`, `app/`, `lib/`
+If `$ARGUMENTS` describes the task, use that. Otherwise infer from recent conversation. The region is a set of file paths or a logical area — "the auth middleware", "the order checkout flow", "the migrations directory".
 
-### 2. Distill into sections
+For each candidate path, find the matching `harness/idioms/<stack>/` folder by reading the stack registry in `harness/state/CODEBASE_STATE.md`. If multiple stacks apply (a polyglot repo), load all relevant idiom folders.
 
-Draft content for each of these CLAUDE.md sections:
+### 2. Lazy-load idioms
 
-- **Project Overview** — one paragraph: what the project is, who uses it, key constraints.
-- **Layout** — directory tree with a one-line summary per top-level entry.
-- **Key Abstractions** — the 3–5 most-touched modules, base classes, or shared utilities.
-- **Where to find things** — lookup table:
-  | Concern | Location |
-  |---|---|
-- **Domain Vocabulary** — terms that appear repeatedly in code or commits, with a one-line gloss.
+Read every `.md` file under the matching `harness/idioms/<stack>/` folder(s). Surface a one-line summary per idiom and call out any IRON LAWs that apply to the region.
 
-Where evidence is missing, write `unknown` and ask the user — do not invent.
+### 3. Surface invariants
 
-### 3. Propose additions
+From `harness/principles/`, list any principle whose IRON LAW could apply to this task.
 
-If `CLAUDE.md` does not exist → tell the user; suggest running `/bridle:generate-harness` first.
+From `harness/domain/`, list any invariant relevant to the region. (If `domain/` is empty, say so.)
 
-If `CLAUDE.md` exists → present each drafted section as a numbered proposed addition (heading + body). The user accepts/rejects items individually. Apply only what is explicitly accepted; never edit content the user did not approve.
+State the active pacing mode (paired/solo/autopilot) from `harness/process/modes.md` so the agent paces correctly.
 
-### 4. Show the diff and confirm.
+### 4. State-region sensor
+
+Read `harness/state/CODEBASE_STATE.md` for the region:
+- Which idioms are recorded as loaded.
+- Coverage stats, if any.
+- Last reconcile date.
+
+Read `harness/state/migrations/active/` for any migration affecting this region.
+
+### 5. Report
+
+Surface all of this as a single "task orientation" report:
+
+```
+## Task orientation
+
+**Region:** <paths>
+**Idioms loaded:** <stack folders + key IRON LAWs>
+**Principles in play:** <relevant principles>
+**Domain invariants:** <relevant invariants, or "none">
+**State for region:** coverage <pct>, last reconciled <date>, idiom mismatches <count>
+**Active migrations:** <list, or "none">
+**Mode:** <paired|solo|autopilot>
+```
 
 ## Rules
 
-- Don't invent facts. If a section can't be evidenced, omit it or mark `unknown`.
-- Keep sections short — overview ≤ 5 sentences, layout ≤ 10 lines, vocabulary ≤ 8 entries. CLAUDE.md is reference, not a tutorial.
-- Read-only on the codebase. Only `CLAUDE.md` is written, and only with confirmation.
-- Follow the contract in the harness's `.claude/rules/scaffolding.md` for any write to `CLAUDE.md`.
+- Read-only. `/bridle:orient` never writes.
+- If `harness/` does not exist → tell the user to run `/bridle:generate-harness` (when available) or `/bridle:migrate`.
+- If the region cannot be inferred and `$ARGUMENTS` is empty → ask: "What region or task should I orient to?"
+- Do not load every file in the corpus — only what applies. The whole point is to *narrow* context, not flood it.
+
+## When this fires
+
+Called at the entry of `harness/process/planning.md`. Run once per task. If the task pivots to a different region mid-flight, re-run it.
